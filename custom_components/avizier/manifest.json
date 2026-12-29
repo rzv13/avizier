@@ -1,6 +1,10 @@
 {
   "domain": "avizier",
   "name": "Avizier (e-bloc.ro)",
+  "categories": [
+    "finance",
+    "local_services"
+  ],
   "codeowners": [
     "@rzv13"
   ],
