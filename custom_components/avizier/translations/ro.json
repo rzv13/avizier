@@ -1,0 +1,142 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Cont e-bloc.ro",
+        "description": "Parola este folosită o singură dată, la autentificare, și nu se salvează. Dacă ai verificare în doi pași, codul se cere în pasul următor.",
+        "data": {
+          "email": "Email",
+          "password": "Parolă"
+        }
+      },
+      "code": {
+        "title": "Cod de verificare",
+        "description": "e-bloc.ro a trimis un cod la {email}. Este valabil 2 ore.",
+        "data": {
+          "code": "Cod",
+          "resend": "Trimite alt cod"
+        }
+      },
+      "units": {
+        "title": "Ce urmărești?",
+        "description": "Alege apartamentele, parcările sau boxele.",
+        "data": {
+          "units": "Unități"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Reautentificare",
+        "description": "Sesiunea pentru {email} a expirat.",
+        "data": {
+          "password": "Parolă"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Email sau parolă greșite.",
+      "no_password": "Contul a fost creat cu Google, Facebook sau Apple și nu are parolă. Setează una în e-bloc.ro.",
+      "login_refused": "e-bloc.ro a refuzat autentificarea.",
+      "cannot_connect": "e-bloc.ro nu răspunde.",
+      "invalid_code": "Cod greșit sau expirat.",
+      "pick_one": "Alege cel puțin o unitate."
+    },
+    "abort": {
+      "cannot_connect": "Nu am putut citi datele de la e-bloc.ro.",
+      "no_units": "Contul nu are nicio unitate.",
+      "wrong_account": "Acesta este alt cont e-bloc.ro.",
+      "already_configured": "Contul este deja adăugat.",
+      "reauth_successful": "Reautentificare reușită."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Opțiuni",
+        "data": {
+          "units": "Unități",
+          "interval_hours": "Interval de actualizare"
+        },
+        "description": "Completează numărul contorului doar dacă cel afișat în numele senzorului lipsește sau e greșit."
+      }
+    },
+    "error": {
+      "pick_one": "Alege cel puțin o unitate."
+    },
+    "abort": {
+      "cannot_connect": "Nu am putut citi datele de la e-bloc.ro."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "total_due": {
+        "name": "Total de plată, toate proprietățile"
+      },
+      "amount_due": {
+        "name": "De plată acum"
+      },
+      "monthly_cost": {
+        "name": "Întreținere pe ultima lună"
+      },
+      "overdue_months": {
+        "name": "Luni neplătite"
+      },
+      "last_payment": {
+        "name": "Ultima plată efectuată"
+      },
+      "persons": {
+        "name": "Persoane declarate"
+      },
+      "due_date": {
+        "name": "Termen de plată"
+      },
+      "displayed_month": {
+        "name": "Luna ultimei liste de plată"
+      },
+      "open_tickets": {
+        "name": "Sesizări deschise"
+      },
+      "association": {
+        "name": "Date de contact"
+      },
+      "meter": {
+        "name": "Index contor {meter}"
+      }
+    },
+    "binary_sensor": {
+      "readings_open": {
+        "name": "Se pot trimite indecșii",
+        "state": {
+          "on": "Da",
+          "off": "Nu"
+        }
+      }
+    },
+    "number": {
+      "index_draft": {
+        "name": "Index nou de trimis {meter}"
+      },
+      "persons_draft": {
+        "name": "Număr nou de persoane"
+      }
+    },
+    "button": {
+      "send_index": {
+        "name": "Trimite indexul la e-bloc {meter}"
+      },
+      "send_persons": {
+        "name": "Trimite numărul de persoane la e-bloc"
+      }
+    }
+  },
+  "device": {
+    "account": {
+      "name": "Cont e-bloc"
+    },
+    "association": {
+      "name": "Asociația {name}"
+    },
+    "unit": {
+      "name": "{name}"
+    }
+  }
+}

@@ -1,0 +1,33 @@
+name: Problemă
+description: Ceva nu funcționează cum te aștepți
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Issue-urile sunt publice.** Nu include email, parolă, coduri de verificare, adresă, nume sau capturi cu date personale.
+  - type: input
+    id: version
+    attributes:
+      label: Versiune Avizier
+      placeholder: "0.3.0"
+    validations:
+      required: true
+  - type: input
+    id: ha
+    attributes:
+      label: Versiune Home Assistant
+      placeholder: "2026.12.2"
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: Ce s-a întâmplat și ce așteptai?
+    validations:
+      required: true
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Diagnostic
+      description: "Setări → Dispozitive și servicii → Avizier → ⋮ → Descarcă diagnosticul. Integrarea nu pune în secțiunea ei email, sesiune, sume sau adrese, dar verifică fișierul înainte să-l atașezi."

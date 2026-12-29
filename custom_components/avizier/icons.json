@@ -1,0 +1,46 @@
+{
+  "entity": {
+    "sensor": {
+      "total_due": {
+        "default": "mdi:cash-multiple"
+      },
+      "amount_due": {
+        "default": "mdi:cash-clock"
+      },
+      "monthly_cost": {
+        "default": "mdi:chart-bar"
+      },
+      "overdue_months": {
+        "default": "mdi:calendar-alert"
+      },
+      "last_payment": {
+        "default": "mdi:cash-check"
+      },
+      "persons": {
+        "default": "mdi:account-group"
+      },
+      "displayed_month": {
+        "default": "mdi:calendar-month"
+      },
+      "open_tickets": {
+        "default": "mdi:ticket-outline"
+      },
+      "association": {
+        "default": "mdi:office-building"
+      }
+    },
+    "binary_sensor": {
+      "readings_open": {
+        "default": "mdi:counter"
+      }
+    },
+    "button": {
+      "send_index": {
+        "default": "mdi:send"
+      },
+      "send_persons": {
+        "default": "mdi:account-arrow-up"
+      }
+    }
+  }
+}

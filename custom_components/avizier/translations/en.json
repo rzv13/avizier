@@ -1,0 +1,142 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "e-bloc.ro account",
+        "description": "Your password is used once to sign in and is not stored. If two-step verification is on, the code is requested next.",
+        "data": {
+          "email": "Email",
+          "password": "Password"
+        }
+      },
+      "code": {
+        "title": "Verification code",
+        "description": "e-bloc.ro sent a code to {email}. It is valid for 2 hours.",
+        "data": {
+          "code": "Code",
+          "resend": "Send another code"
+        }
+      },
+      "units": {
+        "title": "What should be tracked?",
+        "description": "Pick apartments, parking spaces or storage units.",
+        "data": {
+          "units": "Units"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Sign in again",
+        "description": "The session for {email} has expired.",
+        "data": {
+          "password": "Password"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Wrong email or password.",
+      "no_password": "This account was created with Google, Facebook or Apple and has no password. Set one on e-bloc.ro.",
+      "login_refused": "e-bloc.ro refused the sign-in.",
+      "cannot_connect": "e-bloc.ro is not responding.",
+      "invalid_code": "Wrong or expired code.",
+      "pick_one": "Pick at least one unit."
+    },
+    "abort": {
+      "cannot_connect": "Could not read data from e-bloc.ro.",
+      "no_units": "The account has no units.",
+      "wrong_account": "This is a different e-bloc.ro account.",
+      "already_configured": "The account is already added.",
+      "reauth_successful": "Signed in again."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Options",
+        "data": {
+          "units": "Units",
+          "interval_hours": "Update interval"
+        },
+        "description": "Fill in the meter number only if the one shown in the sensor name is missing or wrong."
+      }
+    },
+    "error": {
+      "pick_one": "Pick at least one unit."
+    },
+    "abort": {
+      "cannot_connect": "Could not read data from e-bloc.ro."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "total_due": {
+        "name": "Total to pay, all properties"
+      },
+      "amount_due": {
+        "name": "To pay now"
+      },
+      "monthly_cost": {
+        "name": "Maintenance cost, latest month"
+      },
+      "overdue_months": {
+        "name": "Unpaid months"
+      },
+      "last_payment": {
+        "name": "Last payment made"
+      },
+      "persons": {
+        "name": "Declared persons"
+      },
+      "due_date": {
+        "name": "Payment deadline"
+      },
+      "displayed_month": {
+        "name": "Latest bill month"
+      },
+      "open_tickets": {
+        "name": "Open requests to the association"
+      },
+      "association": {
+        "name": "Contact details"
+      },
+      "meter": {
+        "name": "Meter reading {meter}"
+      }
+    },
+    "binary_sensor": {
+      "readings_open": {
+        "name": "Meter readings can be sent",
+        "state": {
+          "on": "Yes",
+          "off": "No"
+        }
+      }
+    },
+    "number": {
+      "index_draft": {
+        "name": "New reading to send {meter}"
+      },
+      "persons_draft": {
+        "name": "New number of persons"
+      }
+    },
+    "button": {
+      "send_index": {
+        "name": "Send reading to e-bloc {meter}"
+      },
+      "send_persons": {
+        "name": "Send number of persons to e-bloc"
+      }
+    }
+  },
+  "device": {
+    "account": {
+      "name": "e-bloc account"
+    },
+    "association": {
+      "name": "Association {name}"
+    },
+    "unit": {
+      "name": "{name}"
+    }
+  }
+}

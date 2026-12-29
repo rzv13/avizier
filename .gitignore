@@ -1,0 +1,15 @@
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.venv/
+venv/
+.idea/
+.vscode/
+.DS_Store
+*.log
+*.zip
+
+# Nu publica niciodată date din Home Assistant
+.storage/
+secrets.yaml
+*.db
