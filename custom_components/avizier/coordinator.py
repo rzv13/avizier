@@ -9,20 +9,27 @@ import logging
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ConfigEntryAuthFailed, HomeAssistantError
+from homeassistant.helpers.translation import async_get_translations
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
 from .client import EblocClient, EblocError, RequestRefused, SessionExpired
-from .const import CONF_INTERVAL_HOURS, CONF_SERIALS, CONF_UNITS, DEFAULT_INTERVAL_HOURS, DOMAIN
+from .const import (
+    CONF_INTERVAL_HOURS,
+    CONF_LANGUAGE,
+    CONF_SERIALS,
+    CONF_UNITS,
+    DEFAULT_INTERVAL_HOURS,
+    DOMAIN,
+    LANGUAGE_AUTO,
+)
 from .model import Account, Meter, Unit, read_account
 
 _LOGGER = logging.getLogger(__name__)
 
 type AvizierEntry = ConfigEntry[AvizierCoordinator]
 
-_REFUSALS = {
-    "lock_sync": "Asociația își sincronizează datele acum. Încearcă din nou mai târziu.",
-    "readonly": "Contul nu are drept de modificare.",
-}
+# `result` din API → cheia mesajului.
+_REFUSALS = {"lock_sync": "sync_in_progress", "readonly": "read_only"}
 
 
 class AvizierCoordinator(DataUpdateCoordinator[Account]):
@@ -43,6 +50,29 @@ class AvizierCoordinator(DataUpdateCoordinator[Account]):
         # Valorile tastate în HA, netrimise încă.
         self.index_drafts: dict[tuple[str, str], Decimal] = {}
         self.person_drafts: dict[str, int] = {}
+        self._texts: dict[str, str] = {}
+
+    @property
+    def language(self) -> str:
+        """Limba aleasă în opțiuni sau, pe automat, cea din Home Assistant."""
+        chosen = self.config_entry.options.get(CONF_LANGUAGE, LANGUAGE_AUTO)
+        if chosen != LANGUAGE_AUTO:
+            return chosen
+        return "ro" if self.hass.config.language.startswith("ro") else "en"
+
+    async def _async_setup(self) -> None:
+        """Încarcă textele, o singură dată la pornire."""
+        for category in ("common", "device", "entity", "exceptions"):
+            self._texts |= await async_get_translations(
+                self.hass, self.language, category, [DOMAIN]
+            )
+
+    def text(self, path: str, **values: str) -> str:
+        """Un text din translations/, în limba aleasă."""
+        return self._texts[f"component.{DOMAIN}.{path}"].format(**values)
+
+    def _error(self, key: str, **values: str) -> HomeAssistantError:
+        return HomeAssistantError(self.text(f"exceptions.{key}.message", **values))
 
     def serial(self, unit: Unit, meter: Meter) -> str:
         """Numărul contorului.
@@ -57,7 +87,7 @@ class AvizierCoordinator(DataUpdateCoordinator[Account]):
         try:
             return await read_account(self.client, self.config_entry.options[CONF_UNITS])
         except SessionExpired as err:
-            raise ConfigEntryAuthFailed("Sesiunea e-bloc.ro a expirat") from err
+            raise ConfigEntryAuthFailed("The e-bloc.ro session has expired") from err
         except EblocError as err:
             raise UpdateFailed(f"e-bloc.ro: {err}") from err
 
@@ -65,15 +95,13 @@ class AvizierCoordinator(DataUpdateCoordinator[Account]):
         """Trimite indexul tastat, după verificări."""
         draft = self.index_drafts.get((unit.key, meter.id))
         if draft is None:
-            raise HomeAssistantError("Completează întâi indexul nou.")
+            raise self._error("no_reading")
         if meter.photo_required:
-            raise HomeAssistantError(
-                "Asociația cere fotografia contorului. Trimite indexul din aplicația e-bloc."
-            )
+            raise self._error("photo_required")
         if not meter.open_now:
-            raise HomeAssistantError("Perioada de citire nu este deschisă.")
+            raise self._error("readings_closed")
         if meter.previous is not None and draft < meter.previous:
-            raise HomeAssistantError(f"Indexul e mai mic decât cel vechi ({meter.previous}).")
+            raise self._error("reading_too_small", previous=str(meter.previous))
         await self._write(
             self.client.submit_index(unit.id_asoc, unit.id, meter.id, int(draft.scaleb(3)))
         )
@@ -84,12 +112,12 @@ class AvizierCoordinator(DataUpdateCoordinator[Account]):
         """Declară numărul de persoane începând cu prima lună permisă."""
         draft = self.person_drafts.get(unit.key)
         if draft is None:
-            raise HomeAssistantError("Completează întâi numărul de persoane.")
+            raise self._error("no_persons")
         ids = {"id_asoc": unit.id_asoc, "id_ap": unit.id}
         reply = await self._write(self.client.fetch("AppHomeGetNrPers", **ids))
         months = [str(m["luna"]) for m in reply.get("aLuna") or [] if m.get("luna")]
         if not months:
-            raise HomeAssistantError("e-bloc.ro nu permite acum nicio declarație.")
+            raise self._error("persons_closed")
         await self._write(
             self.client.fetch(
                 "AppHomeSetNrPers", **ids, luna=min(months), nr_pers=str(draft * 1000)
@@ -102,11 +130,7 @@ class AvizierCoordinator(DataUpdateCoordinator[Account]):
         try:
             return await call
         except RequestRefused as err:
-            raise HomeAssistantError(
-                _REFUSALS.get(err.reason, "e-bloc.ro a refuzat valoarea.")
-            ) from err
+            raise self._error(_REFUSALS.get(err.reason, "refused")) from err
         except EblocError as err:
             # Răspuns pierdut: poate a ajuns, poate nu.
-            raise HomeAssistantError(
-                f"Nu am primit confirmarea de la e-bloc.ro ({err}). Verifică în aplicație."
-            ) from err
+            raise self._error("not_confirmed", error=str(err)) from err

@@ -9,6 +9,8 @@
   <em>Romanian building maintenance bills from e-bloc.ro, in Home Assistant.</em>
 </p>
 
+<p align="center">Română · <a href="https://github.com/rzv13/avizier/blob/main/README.en.md">English</a></p>
+
 Vezi cât ai de plată și până când, urmărești cheltuielile lunare și trimiți indexul contoarelor fără să mai deschizi aplicația.
 
 - **Funcționează cu verificarea în doi pași**, prin codul primit pe email.
@@ -41,7 +43,11 @@ Vezi cât ai de plată și până când, urmărești cheltuielile lunare și tri
 
 Contul a fost creat cu Google, Facebook sau Apple? Setează întâi o parolă în e-bloc.ro.
 
-Din rotița integrării (⚙) schimbi proprietățile, intervalul de actualizare (6–24 de ore, implicit 12) și numărul unui contor, dacă lipsește sau e greșit.
+Din rotița integrării (⚙) schimbi proprietățile, limba, intervalul de actualizare (6–24 de ore, implicit 12) și numărul unui contor, dacă lipsește sau e greșit.
+
+### Limba
+
+Avizier este disponibil în română și engleză. Implicit urmează limba din Home Assistant, dar o poți fixa din **Limba senzorilor**. Alegerea schimbă numele dispozitivelor și senzorilor și mesajele de eroare. ID-urile entităților existente rămân aceleași, deci cardurile și automatizările nu sunt afectate. Formularele, detaliile și stările de tip Da/Nu urmează limba din profilul tău Home Assistant.
 
 ## Ce primești
 

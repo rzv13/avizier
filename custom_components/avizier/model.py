@@ -199,7 +199,7 @@ async def _optional(client: EblocClient, script: str, **params: str) -> Json | N
     try:
         return await client.fetch(script, **params)
     except EblocError as err:
-        _LOGGER.debug("Date secundare indisponibile (%s): %s", script, err)
+        _LOGGER.debug("Secondary data unavailable (%s): %s", script, err)
         return None
 
 

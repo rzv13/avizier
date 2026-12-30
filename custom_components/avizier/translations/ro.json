@@ -21,7 +21,11 @@
         "title": "Ce urmărești?",
         "description": "Alege apartamentele, parcările sau boxele.",
         "data": {
-          "units": "Unități"
+          "units": "Unități",
+          "language": "Limba senzorilor"
+        },
+        "data_description": {
+          "language": "Se aplică numelor și mesajelor Avizier. Formularele urmează limba din profilul tău Home Assistant."
         }
       },
       "reauth_confirm": {
@@ -54,9 +58,13 @@
         "title": "Opțiuni",
         "data": {
           "units": "Unități",
-          "interval_hours": "Interval de actualizare"
+          "interval_hours": "Interval de actualizare",
+          "language": "Limba senzorilor"
         },
-        "description": "Completează numărul contorului doar dacă cel afișat în numele senzorului lipsește sau e greșit."
+        "description": "Completează numărul contorului doar dacă cel afișat în numele senzorului lipsește sau e greșit.",
+        "data_description": {
+          "language": "Se aplică numelor și mesajelor Avizier. Formularele urmează limba din profilul tău Home Assistant."
+        }
       }
     },
     "error": {
@@ -72,16 +80,37 @@
         "name": "Total de plată, toate proprietățile"
       },
       "amount_due": {
-        "name": "De plată acum"
+        "name": "De plată acum",
+        "state_attributes": {
+          "datorii": {
+            "name": "Datorii"
+          }
+        }
       },
       "monthly_cost": {
-        "name": "Întreținere pe ultima lună"
+        "name": "Întreținere pe ultima lună",
+        "state_attributes": {
+          "luna": {
+            "name": "Luna"
+          },
+          "istoric": {
+            "name": "Istoric"
+          }
+        }
       },
       "overdue_months": {
         "name": "Luni neplătite"
       },
       "last_payment": {
-        "name": "Ultima plată efectuată"
+        "name": "Ultima plată efectuată",
+        "state_attributes": {
+          "data": {
+            "name": "Data"
+          },
+          "plati": {
+            "name": "Plăți"
+          }
+        }
       },
       "persons": {
         "name": "Persoane declarate"
@@ -93,13 +122,61 @@
         "name": "Luna ultimei liste de plată"
       },
       "open_tickets": {
-        "name": "Sesizări deschise"
+        "name": "Sesizări deschise",
+        "state_attributes": {
+          "tichete": {
+            "name": "Sesizări"
+          }
+        }
       },
       "association": {
-        "name": "Date de contact"
+        "name": "Date de contact",
+        "state_attributes": {
+          "adresa": {
+            "name": "Adresă"
+          },
+          "cui": {
+            "name": "CUI"
+          },
+          "telefon": {
+            "name": "Telefon"
+          },
+          "email": {
+            "name": "Email"
+          },
+          "incasari": {
+            "name": "Locul încasărilor"
+          },
+          "avertisment": {
+            "name": "Avertisment"
+          }
+        }
       },
       "meter": {
-        "name": "Index contor {meter}"
+        "name": "Index contor {meter}",
+        "state_attributes": {
+          "index_vechi": {
+            "name": "Index precedent"
+          },
+          "index_nou": {
+            "name": "Index nou"
+          },
+          "estimat": {
+            "name": "Estimat"
+          },
+          "serie": {
+            "name": "Număr contor"
+          },
+          "eticheta": {
+            "name": "Etichetă"
+          },
+          "se_poate_trimite": {
+            "name": "Se poate trimite"
+          },
+          "cere_fotografie": {
+            "name": "Cere fotografie"
+          }
+        }
       }
     },
     "binary_sensor": {
@@ -108,6 +185,14 @@
         "state": {
           "on": "Da",
           "off": "Nu"
+        },
+        "state_attributes": {
+          "de_la": {
+            "name": "De la"
+          },
+          "pana_la": {
+            "name": "Până la"
+          }
         }
       }
     },
@@ -137,6 +222,50 @@
     },
     "unit": {
       "name": "{name}"
+    }
+  },
+  "selector": {
+    "language": {
+      "options": {
+        "auto": "Automat (ca Home Assistant)",
+        "ro": "Română",
+        "en": "English"
+      }
+    }
+  },
+  "common": {
+    "meter_number": "Număr contor"
+  },
+  "exceptions": {
+    "no_reading": {
+      "message": "Completează întâi indexul nou."
+    },
+    "photo_required": {
+      "message": "Asociația cere fotografia contorului. Trimite indexul din aplicația e-bloc."
+    },
+    "readings_closed": {
+      "message": "Perioada de citire nu este deschisă."
+    },
+    "reading_too_small": {
+      "message": "Indexul e mai mic decât cel vechi ({previous})."
+    },
+    "no_persons": {
+      "message": "Completează întâi numărul de persoane."
+    },
+    "persons_closed": {
+      "message": "e-bloc.ro nu permite acum nicio declarație."
+    },
+    "sync_in_progress": {
+      "message": "Asociația își sincronizează datele acum. Încearcă din nou mai târziu."
+    },
+    "read_only": {
+      "message": "Contul nu are drept de modificare."
+    },
+    "refused": {
+      "message": "e-bloc.ro a refuzat valoarea."
+    },
+    "not_confirmed": {
+      "message": "Nu am primit confirmarea de la e-bloc.ro ({error}). Verifică în aplicație."
     }
   }
 }

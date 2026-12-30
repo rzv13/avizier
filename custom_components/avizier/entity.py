@@ -26,12 +26,18 @@ class AvizierEntity(CoordinatorEntity[AvizierCoordinator]):
         self._attr_unique_id = f"{account}_{scope}_{key}"
         self._attr_device_info = DeviceInfo(
             identifiers={(DOMAIN, f"{account}_{scope}")},
-            translation_key=device,
-            translation_placeholders={"name": name},
+            name=coordinator.text(f"device.{device}.name", name=name),
             manufacturer="Xisoft",
             entry_type=DeviceEntryType.SERVICE,
             configuration_url=SITE,
         )
+        self._name_values: dict[str, str] = {}
+
+    @property
+    def name(self) -> str:
+        """Numele în limba aleasă, nu neapărat cea din Home Assistant."""
+        path = f"entity.{self.platform.domain}.{self.translation_key}.name"
+        return self.coordinator.text(path, **self._name_values)
 
 
 class AssociationEntity(AvizierEntity):
@@ -79,7 +85,7 @@ class MeterEntity(UnitEntity):
         super().__init__(coordinator, unit, key)
         self._attr_unique_id = f"{self._attr_unique_id}_{meter.id}"
         serial = coordinator.serial(unit, meter)
-        self._attr_translation_placeholders = {
+        self._name_values = {
             "meter": f"{meter.title} ({serial})" if serial else meter.title
         }
         self._meter_id = meter.id

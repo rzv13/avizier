@@ -51,7 +51,7 @@ class RequestRefused(EblocError):
     """Serverul a înțeles cererea, dar a refuzat-o; `reason` = `result`."""
 
     def __init__(self, reason: str) -> None:
-        super().__init__(f"răspuns „{reason}”")
+        super().__init__(f"result '{reason}'")
         self.reason = reason
 
 
@@ -137,7 +137,7 @@ class EblocClient:
             case "ok":
                 return reply
             case "nologin":
-                raise SessionExpired("sesiune respinsă")
+                raise SessionExpired("session rejected")
             case other:
                 raise RequestRefused(str(other))
 
@@ -163,7 +163,7 @@ class EblocClient:
         try:
             reply = json.loads(text)
         except ValueError:
-            raise EblocError(f"{script}: răspunsul nu e JSON") from None
+            raise EblocError(f"{script}: reply is not JSON") from None
         if not isinstance(reply, dict):
-            raise EblocError(f"{script}: răspuns neașteptat")
+            raise EblocError(f"{script}: unexpected reply")
         return reply

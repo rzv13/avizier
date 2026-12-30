@@ -14,10 +14,10 @@ from custom_components.avizier.diagnostics import async_get_config_entry_diagnos
 LOGIN = {"email": "a@b.ro", "password": "secretă"}
 
 
-def make_entry(hass, units=("5_61", "5_62"), key="K"):
+def make_entry(hass, units=("5_61", "5_62"), key="K", language="ro"):
     entry = MockConfigEntry(domain=DOMAIN, unique_id="77", title="a@b.ro",
         data={"email": "a@b.ro", "session_id": "SESIUNE", "two_factor_key": key},
-        options={"units": list(units), "interval_hours": 12})
+        options={"units": list(units), "interval_hours": 12} | ({"language": language} if language else {}))
     entry.add_to_hass(hass)
     return entry
 
@@ -49,7 +49,7 @@ async def test_login_without_2fa(hass, server):
     assert r["step_id"] == "units"
     sent = server.calls("AppLogin")[0][1].query
     assert sent["pass_sha"] == hashlib.sha512("secretă".encode()).hexdigest()
-    r = await hass.config_entries.flow.async_configure(r["flow_id"], {"units": ["5_61"]})
+    r = await hass.config_entries.flow.async_configure(r["flow_id"], {"units": ["5_61"], "language": "ro"})
     assert r["type"] == "create_entry"
     assert r["data"] == {"email": "a@b.ro", "session_id": "S", "two_factor_key": ""}
 
@@ -68,9 +68,9 @@ async def test_login_with_2fa_wrong_code_resend(hass, server):
     assert r["step_id"] == "code" and not r["errors"]
     r = await go(r["flow_id"], {"code": "123-456", "resend": False})
     assert server.calls("AppLogin2FA")[0][1].query["session_id"] == "S2"
-    r = await go(r["flow_id"], {"units": []})
+    r = await go(r["flow_id"], {"units": [], "language": "auto"})
     assert r["errors"] == {"units": "pick_one"}
-    r = await go(r["flow_id"], {"units": ["5_61", "5_62"]})
+    r = await go(r["flow_id"], {"units": ["5_61", "5_62"], "language": "auto"})
     assert r["data"]["two_factor_key"] == "K"
 
 
@@ -204,7 +204,7 @@ async def test_send_persons(hass, server):
 async def test_options_and_remove(hass, server):
     entry = await setup(hass)
     r = await hass.config_entries.options.async_init(entry.entry_id)
-    r = await hass.config_entries.options.async_configure(r["flow_id"], {"units": ["5_61"], "interval_hours": 6})
+    r = await hass.config_entries.options.async_configure(r["flow_id"], {"units": ["5_61"], "language": "en", "interval_hours": 6})
     assert r["type"] == "create_entry"
     await hass.async_block_till_done()
     assert entry.runtime_data.update_interval.total_seconds() == 6 * 3600
@@ -228,7 +228,7 @@ def with_meter(row=None, title="APA RECE"):
 
 async def test_meter_number_from_ebloc(hass, server):
     server.apply(AppContoareGetIndex=with_meter({"seria": "9001", "eticheta": "77"}))
-    entry = await setup(hass)
+    entry = await setup(hass, language="en")
     s = state(hass, "77_unit_5_61_meter_121")
     assert s.name == "Ap. 12 Meter reading Apa rece (9001)" and s.attributes["serie"] == "9001" and s.attributes["eticheta"] == "77"
     r = await hass.config_entries.options.async_init(entry.entry_id)
@@ -237,13 +237,13 @@ async def test_meter_number_from_ebloc(hass, server):
 
 async def test_meter_number_typed_and_cleared(hass, server):
     server.apply(AppContoareGetIndex=with_meter())
-    entry = await setup(hass)
+    entry = await setup(hass, language="en")
     before = eid(hass, "77_unit_5_61_meter_121")
     label = "Meter number: Ap. 12, Apa rece"
     for typed, serial in ((" 4455 ", "4455"), (None, None)):
         r = await hass.config_entries.options.async_init(entry.entry_id)
         assert label in r["data_schema"].schema
-        data = {"units": ["5_61"], "interval_hours": 12} | ({label: typed} if typed else {})
+        data = {"units": ["5_61"], "language": "en", "interval_hours": 12} | ({label: typed} if typed else {})
         r = await hass.config_entries.options.async_configure(r["flow_id"], data)
         assert r["type"] == "create_entry"
         await hass.async_block_till_done()
@@ -260,10 +260,10 @@ async def test_persons_is_integer(hass, server):
 
 async def test_meter_label_is_used_until_overridden(hass, server):
     server.apply(AppContoareGetIndex=with_meter({"seria": "", "eticheta": "142"}))
-    entry = await setup(hass)
+    entry = await setup(hass, language="en")
     assert state(hass, "77_unit_5_61_meter_121").name.endswith("Apa rece (142)")
     r = await hass.config_entries.options.async_init(entry.entry_id)
     await hass.config_entries.options.async_configure(r["flow_id"], {
-        "units": ["5_61"], "interval_hours": 12, "Meter number: Ap. 12, Apa rece": "999"})
+        "units": ["5_61"], "language": "en", "interval_hours": 12, "Meter number: Ap. 12, Apa rece": "999"})
     await hass.async_block_till_done()
     assert state(hass, "77_unit_5_61_meter_121").name.endswith("Apa rece (999)")

@@ -9,6 +9,11 @@ CONF_TWO_FACTOR_KEY = "two_factor_key"
 CONF_UNITS = "units"
 CONF_INTERVAL_HOURS = "interval_hours"
 CONF_SERIALS = "serials"
+CONF_LANGUAGE = "language"
+
+# „auto” urmează limba setată în Home Assistant.
+LANGUAGE_AUTO = "auto"
+LANGUAGES = [LANGUAGE_AUTO, "ro", "en"]
 
 DEFAULT_INTERVAL_HOURS = 12
 MIN_INTERVAL_HOURS = 6

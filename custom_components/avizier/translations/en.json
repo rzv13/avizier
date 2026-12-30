@@ -21,7 +21,11 @@
         "title": "What should be tracked?",
         "description": "Pick apartments, parking spaces or storage units.",
         "data": {
-          "units": "Units"
+          "units": "Units",
+          "language": "Sensor language"
+        },
+        "data_description": {
+          "language": "Applies to Avizier names and messages. Forms follow the language of your Home Assistant profile."
         }
       },
       "reauth_confirm": {
@@ -54,9 +58,13 @@
         "title": "Options",
         "data": {
           "units": "Units",
-          "interval_hours": "Update interval"
+          "interval_hours": "Update interval",
+          "language": "Sensor language"
         },
-        "description": "Fill in the meter number only if the one shown in the sensor name is missing or wrong."
+        "description": "Fill in the meter number only if the one shown in the sensor name is missing or wrong.",
+        "data_description": {
+          "language": "Applies to Avizier names and messages. Forms follow the language of your Home Assistant profile."
+        }
       }
     },
     "error": {
@@ -72,16 +80,37 @@
         "name": "Total to pay, all properties"
       },
       "amount_due": {
-        "name": "To pay now"
+        "name": "To pay now",
+        "state_attributes": {
+          "datorii": {
+            "name": "Debts"
+          }
+        }
       },
       "monthly_cost": {
-        "name": "Maintenance cost, latest month"
+        "name": "Maintenance cost, latest month",
+        "state_attributes": {
+          "luna": {
+            "name": "Month"
+          },
+          "istoric": {
+            "name": "History"
+          }
+        }
       },
       "overdue_months": {
         "name": "Unpaid months"
       },
       "last_payment": {
-        "name": "Last payment made"
+        "name": "Last payment made",
+        "state_attributes": {
+          "data": {
+            "name": "Date"
+          },
+          "plati": {
+            "name": "Payments"
+          }
+        }
       },
       "persons": {
         "name": "Declared persons"
@@ -93,13 +122,61 @@
         "name": "Latest bill month"
       },
       "open_tickets": {
-        "name": "Open requests to the association"
+        "name": "Open requests to the association",
+        "state_attributes": {
+          "tichete": {
+            "name": "Requests"
+          }
+        }
       },
       "association": {
-        "name": "Contact details"
+        "name": "Contact details",
+        "state_attributes": {
+          "adresa": {
+            "name": "Address"
+          },
+          "cui": {
+            "name": "Tax ID"
+          },
+          "telefon": {
+            "name": "Phone"
+          },
+          "email": {
+            "name": "Email"
+          },
+          "incasari": {
+            "name": "Payment desk"
+          },
+          "avertisment": {
+            "name": "Warning"
+          }
+        }
       },
       "meter": {
-        "name": "Meter reading {meter}"
+        "name": "Meter reading {meter}",
+        "state_attributes": {
+          "index_vechi": {
+            "name": "Previous reading"
+          },
+          "index_nou": {
+            "name": "New reading"
+          },
+          "estimat": {
+            "name": "Estimated"
+          },
+          "serie": {
+            "name": "Meter number"
+          },
+          "eticheta": {
+            "name": "Label"
+          },
+          "se_poate_trimite": {
+            "name": "Can be sent"
+          },
+          "cere_fotografie": {
+            "name": "Photo required"
+          }
+        }
       }
     },
     "binary_sensor": {
@@ -108,6 +185,14 @@
         "state": {
           "on": "Yes",
           "off": "No"
+        },
+        "state_attributes": {
+          "de_la": {
+            "name": "From"
+          },
+          "pana_la": {
+            "name": "Until"
+          }
         }
       }
     },
@@ -137,6 +222,50 @@
     },
     "unit": {
       "name": "{name}"
+    }
+  },
+  "selector": {
+    "language": {
+      "options": {
+        "auto": "Automatic (same as Home Assistant)",
+        "ro": "Română",
+        "en": "English"
+      }
+    }
+  },
+  "common": {
+    "meter_number": "Meter number"
+  },
+  "exceptions": {
+    "no_reading": {
+      "message": "Fill in the new reading first."
+    },
+    "photo_required": {
+      "message": "The association requires a photo of the meter. Send the reading from the e-bloc app."
+    },
+    "readings_closed": {
+      "message": "The reading period is not open."
+    },
+    "reading_too_small": {
+      "message": "The reading is lower than the previous one ({previous})."
+    },
+    "no_persons": {
+      "message": "Fill in the number of persons first."
+    },
+    "persons_closed": {
+      "message": "e-bloc.ro does not accept a declaration right now."
+    },
+    "sync_in_progress": {
+      "message": "The association is synchronizing its data. Try again later."
+    },
+    "read_only": {
+      "message": "The account is not allowed to make changes."
+    },
+    "refused": {
+      "message": "e-bloc.ro refused the value."
+    },
+    "not_confirmed": {
+      "message": "e-bloc.ro did not confirm ({error}). Check in the app."
     }
   }
 }

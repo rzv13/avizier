@@ -1,5 +1,12 @@
 # Istoric
 
+## 0.4.0
+
+- Alegi limba senzorilor și a mesajelor: automat, română sau engleză.
+- Mesajele de eroare sunt disponibile și în engleză.
+- Detaliile senzorilor au nume traduse în ambele limbi.
+- README în engleză.
+
 ## 0.3.0
 
 Prima versiune publică.

@@ -33,6 +33,7 @@ from .client import CodeRejected, EblocClient, EblocError, LoginRejected
 from .const import (
     CONF_CODE,
     CONF_INTERVAL_HOURS,
+    CONF_LANGUAGE,
     CONF_RESEND,
     CONF_SERIALS,
     CONF_SESSION_ID,
@@ -40,6 +41,8 @@ from .const import (
     CONF_UNITS,
     DEFAULT_INTERVAL_HOURS,
     DOMAIN,
+    LANGUAGE_AUTO,
+    LANGUAGES,
     MAX_INTERVAL_HOURS,
     MIN_INTERVAL_HOURS,
     PRESELECT_LIMIT,
@@ -54,6 +57,18 @@ _LOGIN_ERRORS = {
     # Conturi create cu Google / Facebook / Apple.
     "nok_nopass": "no_password",
 }
+
+
+def _language_field(chosen: str) -> dict[vol.Marker, Any]:
+    return {
+        vol.Required(CONF_LANGUAGE, default=chosen): SelectSelector(
+            SelectSelectorConfig(
+                options=LANGUAGES,
+                translation_key=CONF_LANGUAGE,
+                mode=SelectSelectorMode.DROPDOWN,
+            )
+        )
+    }
 
 
 def _units_field(account: Account, chosen: list[str]) -> dict[vol.Marker, Any]:
@@ -193,6 +208,7 @@ class AvizierConfigFlow(ConfigFlow, domain=DOMAIN):
                     options={
                         CONF_UNITS: user_input[CONF_UNITS],
                         CONF_INTERVAL_HOURS: DEFAULT_INTERVAL_HOURS,
+                        CONF_LANGUAGE: user_input[CONF_LANGUAGE],
                     },
                 )
             errors[CONF_UNITS] = "pick_one"
@@ -200,7 +216,9 @@ class AvizierConfigFlow(ConfigFlow, domain=DOMAIN):
         preset = units if len(units) <= PRESELECT_LIMIT else []
         return self.async_show_form(
             step_id="units",
-            data_schema=vol.Schema(_units_field(self._account, preset)),
+            data_schema=vol.Schema(
+                _units_field(self._account, preset) | _language_field(LANGUAGE_AUTO)
+            ),
             errors=errors,
         )
 
@@ -229,12 +247,11 @@ class AvizierConfigFlow(ConfigFlow, domain=DOMAIN):
 
 
 class AvizierOptionsFlow(OptionsFlowWithReload):
-    """Unități, interval și numerele de contor pe care e-bloc nu le are."""
+    """Unități, limbă, interval și numerele de contor pe care e-bloc nu le are."""
 
     def _serial_fields(self, coordinator: AvizierCoordinator) -> dict[str, str]:
         """Etichetă vizibilă → cheia contorului, doar pentru cele fără serie."""
-        ro = self.hass.config.language == "ro"
-        prefix = "Număr contor" if ro else "Meter number"
+        prefix = coordinator.text("common.meter_number")
         return {
             f"{prefix}: {unit.label}, {meter.title}": f"{unit.key}_{meter.id}"
             for unit in coordinator.data.units.values()
@@ -264,6 +281,7 @@ class AvizierOptionsFlow(OptionsFlowWithReload):
             return self.async_abort(reason="cannot_connect")
         options = self.config_entry.options
         schema = _units_field(account, options[CONF_UNITS])
+        schema |= _language_field(options.get(CONF_LANGUAGE, LANGUAGE_AUTO))
         schema[vol.Required(CONF_INTERVAL_HOURS, default=options[CONF_INTERVAL_HOURS])] = (
             NumberSelector(
                 NumberSelectorConfig(
